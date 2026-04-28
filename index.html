@@ -1,0 +1,580 @@
+# index.html
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PINKY Social</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial,Helvetica,sans-serif;
+    }
+
+    :root{
+      --accent:#c026d3;
+      --accent2:#7c3aed;
+      --bg:#0f172a;
+      --card:#1e293b;
+      --text:#fff;
+      --muted:#94a3b8;
+    }
+
+    body{
+      background:var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .center{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    #splash{
+      position:fixed;
+      inset:0;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      z-index:999;
+      flex-direction:column;
+      gap:20px;
+      transition:0.5s;
+    }
+
+    #splash h1{
+      font-size:60px;
+    }
+
+    #auth-screen{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:30px;
+    }
+
+    .auth-box{
+      width:100%;
+      max-width:400px;
+      background:var(--card);
+      padding:30px;
+      border-radius:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .auth-box h2{
+      margin-bottom:20px;
+    }
+
+    input, textarea, select{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      margin-bottom:15px;
+      background:#334155;
+      color:white;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+    }
+
+    .btn{
+      width:100%;
+      padding:14px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:white;
+      font-weight:bold;
+      transition:0.3s;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px);
+    }
+
+    #app{
+      display:grid;
+      grid-template-columns:250px 1fr 320px;
+      min-height:100vh;
+    }
+
+    .sidebar{
+      background:#111827;
+      padding:20px;
+      border-right:1px solid rgba(255,255,255,0.05);
+    }
+
+    .logo{
+      font-size:28px;
+      font-weight:bold;
+      margin-bottom:30px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .nav-item{
+      padding:14px;
+      border-radius:12px;
+      margin-bottom:10px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .nav-item:hover,
+    .nav-item.active{
+      background:#1e293b;
+    }
+
+    .main{
+      padding:20px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:10px;
+      margin-bottom:20px;
+    }
+
+    .feed-card{
+      background:var(--card);
+      border-radius:20px;
+      padding:20px;
+      margin-bottom:20px;
+    }
+
+    .post{
+      background:#0f172a;
+      border-radius:16px;
+      padding:20px;
+      margin-top:20px;
+    }
+
+    .post-header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:15px;
+    }
+
+    .avatar{
+      width:50px;
+      height:50px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:bold;
+      font-size:20px;
+    }
+
+    .post-actions{
+      display:flex;
+      gap:10px;
+      margin-top:15px;
+    }
+
+    .post-actions button{
+      padding:10px 14px;
+      border-radius:10px;
+      background:#1e293b;
+      color:white;
+    }
+
+    .rightbar{
+      padding:20px;
+      border-left:1px solid rgba(255,255,255,0.05);
+      background:#111827;
+    }
+
+    .trend{
+      padding:12px;
+      background:var(--card);
+      border-radius:12px;
+      margin-bottom:10px;
+    }
+
+    .chat-box{
+      margin-top:20px;
+      background:var(--card);
+      border-radius:20px;
+      padding:20px;
+    }
+
+    .message{
+      padding:10px 14px;
+      border-radius:12px;
+      margin-bottom:10px;
+      width:max-content;
+      max-width:80%;
+    }
+
+    .sent{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      margin-left:auto;
+    }
+
+    .received{
+      background:#334155;
+    }
+
+    .toast-wrap{
+      position:fixed;
+      top:20px;
+      right:20px;
+      z-index:9999;
+    }
+
+    .toast{
+      background:#111827;
+      padding:14px 18px;
+      border-radius:12px;
+      margin-bottom:10px;
+      animation:slide 0.3s ease;
+    }
+
+    @keyframes slide{
+      from{
+        transform:translateX(100px);
+        opacity:0;
+      }
+      to{
+        transform:translateX(0);
+        opacity:1;
+      }
+    }
+
+    @media(max-width:1000px){
+      #app{
+        grid-template-columns:1fr;
+      }
+
+      .sidebar,
+      .rightbar{
+        display:none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splash" class="center">
+    <h1>PINKY</h1>
+    <p>Loading social experience...</p>
+  </div>
+
+  <div id="auth-screen" class="hidden">
+    <div class="auth-box">
+      <h2>Login</h2>
+
+      <input type="text" id="login-user" placeholder="Username" />
+      <input type="password" id="login-pass" placeholder="Password" />
+
+      <button class="btn" onclick="App.login()">Login</button>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+
+    <aside class="sidebar">
+      <div class="logo">PINKY</div>
+
+      <div class="nav-item active">🏠 Feed</div>
+      <div class="nav-item">💬 Messages</div>
+      <div class="nav-item">👥 Friends</div>
+      <div class="nav-item">🔔 Notifications</div>
+      <div class="nav-item">⚙ Settings</div>
+
+      <br>
+
+      <button class="btn" onclick="App.logout()">Logout</button>
+    </aside>
+
+    <main class="main">
+
+      <div class="topbar">
+        <input type="text" placeholder="What's happening?" id="post-input" />
+        <button class="btn" style="width:160px" onclick="App.createPost()">Post</button>
+      </div>
+
+      <div id="feed"></div>
+
+      <div class="chat-box">
+        <h3>Live Chat</h3>
+
+        <div id="chat-messages">
+          <div class="message received">Hello 👋</div>
+        </div>
+
+        <br>
+
+        <div style="display:flex;gap:10px">
+          <input type="text" id="chat-input" placeholder="Type message..." />
+          <button class="btn" style="width:120px" onclick="App.sendMessage()">Send</button>
+        </div>
+      </div>
+
+    </main>
+
+    <aside class="rightbar">
+      <h3>Trending</h3>
+
+      <div class="trend">#WebDev</div>
+      <div class="trend">#AI</div>
+      <div class="trend">#JavaScript</div>
+      <div class="trend">#Design</div>
+
+    </aside>
+
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+
+    const App = (() => {
+
+      const POSTS = [
+        {
+          user:'Alex',
+          avatar:'A',
+          text:'Welcome to PINKY Social 🚀',
+          likes:12,
+          comments:4,
+          liked:false
+        },
+        {
+          user:'Maya',
+          avatar:'M',
+          text:'Real-time social app using JavaScript ⚡',
+          likes:29,
+          comments:8,
+          liked:false
+        }
+      ];
+
+      let currentUser = null;
+
+      function init(){
+
+        setTimeout(() => {
+
+          const splash = document.getElementById('splash');
+
+          splash.style.opacity = '0';
+
+          setTimeout(() => {
+            splash.classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+          },500);
+
+        },2000);
+
+      }
+
+      function login(){
+
+        const username = document.getElementById('login-user').value.trim();
+
+        if(!username){
+          toast('Enter username');
+          return;
+        }
+
+        currentUser = {
+          name:username,
+          avatar:username[0].toUpperCase()
+        };
+
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+
+        renderFeed();
+
+        toast('Welcome ' + username + ' 🎉');
+
+      }
+
+      function logout(){
+
+        currentUser = null;
+
+        document.getElementById('app').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+
+        toast('Logged out');
+
+      }
+
+      function renderFeed(){
+
+        const feed = document.getElementById('feed');
+
+        feed.innerHTML = '';
+
+        POSTS.forEach((post,index) => {
+
+          const card = document.createElement('div');
+
+          card.className = 'feed-card';
+
+          card.innerHTML = `
+            <div class="post-header">
+              <div class="avatar">${post.avatar}</div>
+
+              <div>
+                <h4>${post.user}</h4>
+                <small style="color:gray">Just now</small>
+              </div>
+            </div>
+
+            <div class="post-text">
+              ${post.text}
+            </div>
+
+            <div class="post-actions">
+              <button onclick="App.likePost(${index},this)">
+                ❤️ ${post.likes}
+              </button>
+
+              <button>
+                💬 ${post.comments}
+              </button>
+            </div>
+          `;
+
+          feed.appendChild(card);
+
+        });
+
+      }
+
+      function createPost(){
+
+        const input = document.getElementById('post-input');
+
+        const text = input.value.trim();
+
+        if(!text){
+          toast('Write something first');
+          return;
+        }
+
+        POSTS.unshift({
+          user:currentUser.name,
+          avatar:currentUser.avatar,
+          text,
+          likes:0,
+          comments:0,
+          liked:false
+        });
+
+        input.value = '';
+
+        renderFeed();
+
+        toast('Post published 🚀');
+
+      }
+
+      function likePost(index,btn){
+
+        const post = POSTS[index];
+
+        post.liked = !post.liked;
+
+        post.likes += post.liked ? 1 : -1;
+
+        btn.innerHTML = `❤️ ${post.likes}`;
+
+      }
+
+      function sendMessage(){
+
+        const input = document.getElementById('chat-input');
+
+        const text = input.value.trim();
+
+        if(!text) return;
+
+        const wrap = document.getElementById('chat-messages');
+
+        const msg = document.createElement('div');
+
+        msg.className = 'message sent';
+
+        msg.textContent = text;
+
+        wrap.appendChild(msg);
+
+        input.value = '';
+
+        wrap.scrollTop = wrap.scrollHeight;
+
+        setTimeout(() => {
+
+          const reply = document.createElement('div');
+
+          reply.className = 'message received';
+
+          reply.textContent = 'Nice 😄';
+
+          wrap.appendChild(reply);
+
+        },1000);
+
+      }
+
+      function toast(message){
+
+        const wrap = document.getElementById('toast-wrap');
+
+        const el = document.createElement('div');
+
+        el.className = 'toast';
+
+        el.textContent = message;
+
+        wrap.appendChild(el);
+
+        setTimeout(() => {
+          el.remove();
+        },3000);
+
+      }
+
+      return {
+        init,
+        login,
+        logout,
+        renderFeed,
+        createPost,
+        likePost,
+        sendMessage,
+        toast
+      };
+
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+
+  </script>
+</body>
+</html>
+```
